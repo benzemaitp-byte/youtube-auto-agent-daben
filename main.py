@@ -177,24 +177,27 @@ Format: Layer, Start, End, Style, Text
 
 # ---------- 3. Gambar ----------
 def download_image(prompt, path):
-    key = env("POLLINATIONS_API_KEY")
-    encoded = quote(f"{prompt}, vertical 9:16, no text", safe="")
+    import base64
+    account_id = require("CLOUDFLARE_ACCOUNT_ID")
+    api_token = require("CLOUDFLARE_API_TOKEN")
+    url = f"https://cloudflare.com{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    headers = {"Authorization": f"Bearer {api_token}"}
 
     def attempt():
-        params = {"width": 1080, "height": 1920, "model": env("IMAGE_MODEL", "flux"),
-                  "seed": random.randint(1, 999999)}
-        if key:
-            url = f"https://gen.pollinations.ai/image/{encoded}"
-            headers = {"Authorization": f"Bearer {key}"}
-        else:  # endpoint lama: dibatasi ketat dan bisa berhenti sewaktu-waktu
-            url = f"https://image.pollinations.ai/prompt/{encoded}"
-            headers = {}
-        r = requests.get(url, params=params, headers=headers, timeout=180)
-        if not r.ok or not r.headers.get("content-type", "").startswith("image/"):
+        r = requests.post(
+            url,
+            headers=headers,
+            json={"prompt": f"{prompt}, vertical 9:16 portrait composition, cinematic lighting, no text"},
+            timeout=90,
+        )
+        if not r.ok:
             raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
-        path.write_bytes(r.content)
+        data = r.json()
+        img_bytes = base64.b64decode(data["result"]["image"])
+        path.write_bytes(img_bytes)
 
-    retry(attempt, f"Unduh {path.name}", attempts=4, delay=20)
+    retry(attempt, f"Unduh {path.name}", attempts=4, delay=10)
+
 
 
 # ---------- 4. Video ----------
