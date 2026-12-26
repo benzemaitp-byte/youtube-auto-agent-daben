@@ -178,8 +178,8 @@ Format: Layer, Start, End, Style, Text
 # ---------- 3. Gambar ----------
 def download_image(prompt, path):
     import base64
-    account_id = require("CLOUDFLARE_ACCOUNT_ID")
-    api_token = require("CLOUDFLARE_API_TOKEN")
+    account_id = require("36c2060512b629d465a921c7e94d78ba")
+    api_token = require("cfut_bDK8W0dUBb8kwPHYfy467jHaAqrYcJrHTzFJwhi57221f069")
     url = f"https://cloudflare.com{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
     headers = {"Authorization": f"Bearer {api_token}"}
 
